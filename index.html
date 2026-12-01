@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#0b0b0e" />
+<title>Lista de HECHO — El Vaso Medio Lleno · Salva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b0b0e;
+    --bg-card: #131318;
+    --bg-card-hover: #191920;
+    --bg-input: #17171d;
+    --border: rgba(216, 183, 120, 0.18);
+    --border-strong: rgba(216, 183, 120, 0.42);
+    --gold: #d8b778;
+    --gold-bright: #f2dfaf;
+    --gold-soft: rgba(216, 183, 120, 0.12);
+    --text: #f3efe6;
+    --text-muted: #9e9689;
+    --text-dim: #686259;
+    --green: #6bc48f;
+    --danger: #d97373;
+    --shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  }
+
+  [data-theme="cream"] {
+    --bg: #f5efe2;
+    --bg-card: #fbf7ee;
+    --bg-card-hover: #f1e9d8;
+    --bg-input: #ffffff;
+    --border: rgba(139, 105, 62, 0.22);
+    --border-strong: rgba(139, 105, 62, 0.5);
+    --gold: #8b6336;
+    --gold-bright: #5e3f1c;
+    --gold-soft: rgba(139, 105, 62, 0.1);
+    --text: #1f1a14;
+    --text-muted: #655849;
+    --text-dim: #968774;
+    --green: #2e7d52;
+    --danger: #b54848;
+    --shadow: 0 12px 34px rgba(60, 42, 20, 0.09);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.25s ease, color 0.25s ease;
+    padding: 28px 18px 80px;
+  }
+
+  .app {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  /* Header + Glass Visual */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--text);
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-ghost {
+    background: var(--bg-card);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-ghost:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: var(--bg-card-hover);
+  }
+
+  .btn-ghost.cloud-on {
+    border-color: rgba(107, 196, 143, 0.55);
+    color: var(--green);
+  }
+
+  /* Quote Banner + Glass Half Full */
+  .hero-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .quote-text {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1.42;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .quote-sub {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold-bright);
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  /* Glass Widget */
+  .glass-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 78px;
+  }
+
+  .glass-vessel {
+    width: 46px;
+    height: 68px;
+    border: 2px solid var(--gold);
+    border-top-width: 1px;
+    border-radius: 3px 3px 10px 10px;
+    position: relative;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .glass-water {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 50%;
+    background: linear-gradient(180deg, rgba(216, 183, 120, 0.85) 0%, rgba(181, 138, 66, 0.95) 100%);
+    transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .glass-water::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(255, 248, 225, 0.65);
+  }
+
+  .glass-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--gold);
+    text-align: center;
+  }
+
+  /* Input Box */
+  .composer {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .composer:focus-within {
+    border-color: var(--gold);
+  }
+
+  .composer-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .composer-input {
+    flex: 1;
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 13px 15px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+
+  .composer-input:focus {
+    border-color: var(--gold);
+  }
+
+  .composer-input::placeholder {
+    color: var(--text-dim);
+  }
+
+  .btn-add {
+    background: linear-gradient(180deg, #e5c687 0%, #c49a52 100%);
+    color: #17130c;
+    border: none;
+    border-radius: 11px;
+    padding: 13px 20px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.12s ease, filter 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn-add:hover {
+    filter: brightness(1.06);
+  }
+
+  .btn-add:active {
+    transform: scale(0.97);
+  }
+
+  /* Category + Quick Chips */
+  .composer-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tag-selector {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tag-btn {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .tag-btn.active {
+    background: var(--gold-soft);
+    color: var(--gold-bright);
+    border-color: var(--gold);
+    font-weight: 600;
+  }
+
+  .quick-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .chip {
+    background: var(--bg-card);
+    color: var(--text-muted);
+    border: 1px dashed var(--border);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .chip:hover {
+    color: var(--gold-bright);
+    border-color: var(--gold);
+    border-style: solid;
+    transform: translateY(-1px);
+  }
+
+  /* Filter & Search Bar */
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    background: var(--bg-card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    outline: none;
+    min-width: 210px;
+  }
+
+  .search-input:focus {
+    border-color: var(--gold);
+  }
+
+  .save-indicator {
+    font-size: 11.5px;
+    color: var(--green);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    opacity: 0.92;
+  }
+
+  /* Day Groups & Items */
+  .day-group {
+    margin-bottom: 24px;
+  }
+
+  .day-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0 4px 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+
+  .day-title {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .day-count {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .done-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .done-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.18s ease;
+    animation: popIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes popIn {
+    0% {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .done-item:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-card-hover);
+  }
+
+  .check-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(107, 196, 143, 0.16);
+    border: 1.5px solid var(--green);
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .item-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .item-text {
+    font-size: 14.5px;
+    line-height: 1.42;
+    color: var(--text);
+    outline: none;
+    border-radius: 6px;
+    padding: 2px 4px;
+    margin: -2px -4px;
+    word-break: break-word;
+  }
+
+  .item-text:focus {
+    background: var(--bg-input);
+    box-shadow: 0 0 0 1px var(--gold);
+  }
+
+  .item-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .item-tag {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .item-actions {
+    display: flex;
+    gap: 4px;
+    opacity: 0.35;
+    transition: opacity 0.15s ease;
+  }
+
+  .done-item:hover .item-actions {
+    opacity: 1;
+  }
+
+  .icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 5px 7px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+
+  .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+  }
+
+  .icon-btn.delete:hover {
+    color: var(--danger);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 20px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* Subtle floating dopamine toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--gold);
+    color: var(--gold-bright);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 560px) {
+    .hero-card {
+      grid-template-columns: 1fr;
+    }
+    .glass-box {
+      flex-direction: row;
+      justify-content: flex-start;
+    }
+    .composer-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="eyebrow">El vaso medio lleno · Hago mi parte</span>
+        <h1>LISTA DE «HECHO»</h1>
+      </div>
+      <div class="top-actions">
+        <button class="btn-ghost" id="cloudSyncBtn" title="Sincronizar entre PC y móvil con tu GitHub Gist privado">
+          ☁ Sync nube
+        </button>
+        <button class="btn-ghost" id="themeBtn" title="Cambiar entre modo noche y papel crema">
+          ◐ Papel crema / Noche
+        </button>
+        <button class="btn-ghost" id="exportBtn" title="Descargar copia de seguridad">
+          ↓ Exportar
+        </button>
+        <button class="btn-ghost" id="importBtn" title="Importar copia JSON">
+          ↑ Importar
+        </button>
+        <input type="file" id="importFile" accept=".json" style="display:none" />
+      </div>
+    </header>
+
+    <section class="hero-card">
+      <div>
+        <p class="quote-text">
+          «No hagas una lista de tareas, haz una lista de “hecho”. Una lista de tareas intimida antes de empezar; una lista de “hecho” registra el agua que sí hay en tu vaso.»
+        </p>
+        <div class="quote-sub">
+          <span class="stat-pill" id="todayCountPill">Hoy: 0 hechos</span>
+          <span class="stat-pill" id="totalCountPill">Total: 0 registrados</span>
+          <span class="save-indicator" id="saveStatus">● Guardado automáticamente</span>
+        </div>
+      </div>
+
+      <div class="glass-box" title="Cada cosa hecha hoy sube el agua de tu vaso">
+        <div class="glass-vessel">
+          <div class="glass-water" id="glassWater"></div>
+        </div>
+        <div class="glass-label" id="glassLabel">VASO DE HOY</div>
+      </div>
+    </section>
+
+    <section class="composer">
+      <form id="addForm" class="composer-row">
+        <input
+          type="text"
+          id="doneInput"
+          class="composer-input"
+          placeholder="¿Qué acabas de hacer? (hasta lo más pequeño cuenta)..."
+          autocomplete="off"
+          autofocus
+        />
+        <button type="submit" class="btn-add">+ Apuntar HECHO</button>
+      </form>
+
+      <div class="composer-meta">
+        <div class="tag-selector" id="tagSelector">
+          <button type="button" class="tag-btn active" data-tag="Vida">Vida / Cuerpo</button>
+          <button type="button" class="tag-btn" data-tag="Máster">Máster / Estudio</button>
+          <button type="button" class="tag-btn" data-tag="Vínculos">Vínculos</button>
+          <button type="button" class="tag-btn" data-tag="Mente">Elección / Calma</button>
+          <button type="button" class="tag-btn" data-tag="Pádel">Pádel / Deporte</button>
+        </div>
+        <span style="font-size: 11.5px; color: var(--text-dim);">
+          Haz clic en cualquier texto de la lista para editarlo al vuelo
+        </span>
+      </div>
+    </section>
+
+    <div class="quick-chips" id="quickChips">
+      <button type="button" class="chip" data-text="Me levanté y me di una ducha" data-tag="Vida">+ Ducha hecha</button>
+      <button type="button" class="chip" data-text="Fui a clase del máster aunque costaba" data-tag="Máster">+ Ir al máster</button>
+      <button type="button" class="chip" data-text="Contesté un mensaje que me daba miedo abrir" data-tag="Vínculos">+ Mensaje contestado</button>
+      <button type="button" class="chip" data-text="15 minutos de contacto real con los apuntes" data-tag="Máster">+ 15 min apuntes</button>
+      <button type="button" class="chip" data-text="Miré el vaso medio lleno en vez de castigarme" data-tag="Mente">+ Vaso medio lleno</button>
+      <button type="button" class="chip" data-text="Puse 1 minuto de pausa antes de abrir un impulso" data-tag="Mente">+ 1 min de pausa</button>
+    </div>
+
+    <div class="toolbar">
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="Buscar en tus hechos o filtrar por etiqueta..."
+      />
+      <button class="btn-ghost" id="addCustomDateBtn" title="Añadir algo de ayer u otro día">
+        + Añadir de otro día
+      </button>
+    </div>
+
+    <main id="timeline"></main>
+  </div>
+
+  <div class="toast" id="toast">✓ Hecho guardado — +1 al vaso</div>
+
+  <script>
+    const STORAGE_KEY = 'salva_done_list_v1';
+    const THEME_KEY = 'salva_done_theme_v1';
+    const GIST_TOKEN_KEY = 'salva_done_gh_token_v1';
+    const GIST_ID_KEY = 'salva_done_gist_id_v1';
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentTimeStr() {
+      const now = new Date();
+      return now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getInitialItems() {
+      const today = getTodayISO();
+      return [
+        {
+          id: 'seed-1',
+          text: 'Elegí mirar el vaso medio lleno y dar el primer paso del día',
+          tag: 'Mente',
+          date: today,
+          time: '16:55'
+        }
+      ];
+    }
+
+    let items = [];
+    let selectedTag = 'Vida';
+    let searchQuery = '';
+
+    // Allow automatic 1-click cloud setup via URL hash (#gist=...&token=...)
+    function checkHashCloudSetup() {
+      if (!location.hash || location.hash.length < 2) return;
+      const params = new URLSearchParams(location.hash.slice(1));
+      const gistId = params.get('gist');
+      const token = params.get('token');
+      if (gistId && token) {
+        localStorage.setItem(GIST_ID_KEY, gistId);
+        localStorage.setItem(GIST_TOKEN_KEY, token);
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+    }
+
+    function updateCloudBtnUI() {
+      const btn = document.getElementById('cloudSyncBtn');
+      const hasCloud = Boolean(localStorage.getItem(GIST_TOKEN_KEY) && localStorage.getItem(GIST_ID_KEY));
+      if (hasCloud) {
+        btn.classList.add('cloud-on');
+        btn.textContent = '☁ Nube conectada';
+      } else {
+        btn.classList.remove('cloud-on');
+        btn.textContent = '☁ Sync nube';
+      }
+    }
+
+    async function pullFromCloud() {
+      const token = localStorage.getItem(GIST_TOKEN_KEY);
+      const gistId = localStorage.getItem(GIST_ID_KEY);
+      if (!token || !gistId) return;
+      try {
+        const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const file = data.files && data.files['lista_hecho_salva.json'];
+        if (file && file.content) {
+          const remoteItems = JSON.parse(file.content);
+          if (Array.isArray(remoteItems) && remoteItems.length >= items.length) {
+            items = remoteItems;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+            render();
+            document.getElementById('saveStatus').textContent = '● Sincronizado con GitHub ' + getCurrentTimeStr();
+          }
+        }
+      } catch (e) {
+        console.warn('Pull cloud error:', e);
+      }
+    }
+
+    async function pushToCloud() {
+      const token = localStorage.getItem(GIST_TOKEN_KEY);
+      const gistId = localStorage.getItem(GIST_ID_KEY);
+      if (!token || !gistId) return;
+      try {
+        const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            files: {
+              'lista_hecho_salva.json': {
+                content: JSON.stringify(items, null, 2)
+              }
+            }
+          })
+        });
+        if (res.ok) {
+          document.getElementById('saveStatus').textContent = '● Guardado en GitHub ' + getCurrentTimeStr();
+        }
+      } catch (e) {
+        console.warn('Push cloud error:', e);
+      }
+    }
+
+    function loadState() {
+      checkHashCloudSetup();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          items = JSON.parse(raw);
+        } else {
+          items = getInitialItems();
+          saveState(false);
+        }
+      } catch (e) {
+        items = getInitialItems();
+      }
+
+      const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+      if (savedTheme === 'cream') {
+        document.documentElement.setAttribute('data-theme', 'cream');
+      }
+      updateCloudBtnUI();
+      pullFromCloud();
+    }
+
+    function saveState(showToastMsg = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        const statusEl = document.getElementById('saveStatus');
+        statusEl.textContent = '● Guardado ' + getCurrentTimeStr();
+        if (showToastMsg) triggerToast('✓ Hecho guardado en tu vaso');
+        pushToCloud();
+      } catch (e) {
+        console.error('Error guardando en localStorage', e);
+      }
+    }
+
+    let toastTimer = null;
+    function triggerToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 1900);
+    }
+
+    function formatDayHeading(dateStr) {
+      const today = getTodayISO();
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const formatted = dt.toLocaleDateString('es-ES', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+      });
+      if (dateStr === today) {
+        return `HOY · ${formatted}`;
+      }
+      return formatted;
+    }
+
+    function updateStatsAndGlass() {
+      const today = getTodayISO();
+      const todayCount = items.filter(i => i.date === today).length;
+      const totalCount = items.length;
+
+      document.getElementById('todayCountPill').textContent =
+        `Hoy: ${todayCount} ${todayCount === 1 ? 'hecho' : 'hechos'}`;
+      document.getElementById('totalCountPill').textContent =
+        `Total: ${totalCount} ${totalCount === 1 ? 'registrado' : 'registrados'}`;
+
+      let pct = 12;
+      if (todayCount === 1) pct = 50;
+      else if (todayCount === 2) pct = 64;
+      else if (todayCount === 3) pct = 76;
+      else if (todayCount === 4) pct = 86;
+      else if (todayCount >= 5) pct = 95;
+
+      document.getElementById('glassWater').style.height = pct + '%';
+      document.getElementById('glassLabel').textContent =
+        todayCount > 0 ? `VASO AL ${pct}%` : 'VASO DE HOY';
+    }
+
+    function render() {
+      updateStatsAndGlass();
+      const container = document.getElementById('timeline');
+      container.innerHTML = '';
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = items.filter(item => {
+        if (!q) return true;
+        return (
+          item.text.toLowerCase().includes(q) ||
+          (item.tag && item.tag.toLowerCase().includes(q)) ||
+          item.date.includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            Todavía no hay hechos que coincidan. Apunta arriba cualquier cosa pequeña que ya hayas hecho hoy.
+          </div>
+        `;
+        return;
+      }
+
+      const groups = {};
+      for (const item of filtered) {
+        if (!groups[item.date]) groups[item.date] = [];
+        groups[item.date].push(item);
+      }
+
+      const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+
+      for (const dateStr of sortedDates) {
+        const dayItems = groups[dateStr];
+        const section = document.createElement('section');
+        section.className = 'day-group';
+
+        const header = document.createElement('div');
+        header.className = 'day-header';
+        header.innerHTML = `
+          <span class="day-title">${formatDayHeading(dateStr)}</span>
+          <span class="day-count">${dayItems.length} ${dayItems.length === 1 ? 'hecho' : 'hechos'}</span>
+        `;
+        section.appendChild(header);
+
+        const list = document.createElement('div');
+        list.className = 'done-list';
+
+        for (const item of dayItems) {
+          const row = document.createElement('div');
+          row.className = 'done-item';
+
+          const badge = document.createElement('div');
+          badge.className = 'check-badge';
+          badge.textContent = '✓';
+
+          const content = document.createElement('div');
+          content.className = 'item-content';
+
+          const textEl = document.createElement('div');
+          textEl.className = 'item-text';
+          textEl.contentEditable = 'true';
+          textEl.spellcheck = false;
+          textEl.textContent = item.text;
+
+          textEl.addEventListener('blur', () => {
+            const newText = textEl.textContent.trim();
+            if (newText && newText !== item.text) {
+              item.text = newText;
+              saveState(true);
+            } else if (!newText) {
+              textEl.textContent = item.text;
+            }
+          });
+
+          textEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              textEl.blur();
+            }
+          });
+
+          const meta = document.createElement('div');
+          meta.className = 'item-meta';
+
+          const tagSpan = document.createElement('span');
+          tagSpan.className = 'item-tag';
+          tagSpan.title = 'Clic para cambiar etiqueta';
+          tagSpan.textContent = item.tag || 'Vida';
+          tagSpan.addEventListener('click', () => {
+            const tags = ['Vida', 'Máster', 'Vínculos', 'Mente', 'Pádel'];
+            const idx = tags.indexOf(item.tag || 'Vida');
+            item.tag = tags[(idx + 1) % tags.length];
+            saveState(true);
+            render();
+          });
+
+          const timeSpan = document.createElement('span');
+          timeSpan.textContent = item.time || '';
+
+          meta.appendChild(tagSpan);
+          if (item.time) meta.appendChild(timeSpan);
+
+          content.appendChild(textEl);
+          content.appendChild(meta);
+
+          const actions = document.createElement('div');
+          actions.className = 'item-actions';
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'icon-btn delete';
+          delBtn.title = 'Borrar entrada';
+          delBtn.textContent = '✕';
+          delBtn.addEventListener('click', () => {
+            items = items.filter(x => x.id !== item.id);
+            saveState(false);
+            triggerToast('Entrada eliminada');
+            render();
+          });
+
+          actions.appendChild(delBtn);
+
+          row.appendChild(badge);
+          row.appendChild(content);
+          row.appendChild(actions);
+          list.appendChild(row);
+        }
+
+        section.appendChild(list);
+        container.appendChild(section);
+      }
+    }
+
+    function addDoneItem(text, tag = selectedTag, customDate = null) {
+      const clean = text.trim();
+      if (!clean) return;
+      const newItem = {
+        id: 'done-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        text: clean,
+        tag: tag || 'Vida',
+        date: customDate || getTodayISO(),
+        time: getCurrentTimeStr()
+      };
+      items.unshift(newItem);
+      saveState(true);
+      render();
+    }
+
+    // Event Listeners
+    document.getElementById('addForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('doneInput');
+      addDoneItem(input.value, selectedTag);
+      input.value = '';
+      input.focus();
+    });
+
+    document.getElementById('tagSelector').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tag-btn');
+      if (!btn) return;
+      document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedTag = btn.dataset.tag;
+    });
+
+    document.getElementById('quickChips').addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      addDoneItem(chip.dataset.text, chip.dataset.tag);
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      if (current === 'cream') {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem(THEME_KEY, 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'cream');
+        localStorage.setItem(THEME_KEY, 'cream');
+      }
+    });
+
+    document.getElementById('cloudSyncBtn').addEventListener('click', async () => {
+      const hasCloud = Boolean(localStorage.getItem(GIST_TOKEN_KEY) && localStorage.getItem(GIST_ID_KEY));
+      if (hasCloud) {
+        await pullFromCloud();
+        await pushToCloud();
+        triggerToast('☁ Sincronizado con GitHub');
+        return;
+      }
+      const token = prompt('Pega tu token de GitHub (con permiso gist) para sincronizar entre dispositivos:');
+      if (!token || !token.trim()) return;
+      const gistId = prompt('Pega el ID de tu Gist privado:');
+      if (!gistId || !gistId.trim()) return;
+      localStorage.setItem(GIST_TOKEN_KEY, token.trim());
+      localStorage.setItem(GIST_ID_KEY, gistId.trim());
+      updateCloudBtnUI();
+      await pullFromCloud();
+      await pushToCloud();
+      triggerToast('☁ Nube de GitHub activada');
+    });
+
+    document.getElementById('addCustomDateBtn').addEventListener('click', () => {
+      const dateStr = prompt('¿De qué fecha quieres apuntar el hecho? (AAAA-MM-DD)', getTodayISO());
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) return;
+      const text = prompt('¿Qué hiciste ese día?');
+      if (!text || !text.trim()) return;
+      addDoneItem(text, selectedTag, dateStr.trim());
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Lista_Hecho_Salva_${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      triggerToast('✓ Copia JSON descargada');
+    });
+
+    document.getElementById('importBtn').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) {
+            items = parsed;
+            saveState(true);
+            render();
+          }
+        } catch (err) {
+          alert('Archivo JSON no válido');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
