@@ -976,6 +976,8 @@
       }
     }
 
+    let isReadyForCloudPush = false;
+
     function updateCloudBtnUI() {
       const btn = document.getElementById('cloudSyncBtn');
       const { gistId, token } = getCloudCreds();
@@ -988,37 +990,66 @@
       }
     }
 
+    function mergeLists(localArr, remoteArr) {
+      const map = new Map();
+      for (const it of (remoteArr || [])) {
+        if (it && it.id) map.set(it.id, it);
+      }
+      for (const it of (localArr || [])) {
+        if (it && it.id) map.set(it.id, it);
+      }
+      const deletedRaw = localStorage.getItem('salva_done_deleted_v1');
+      const deletedIds = new Set(deletedRaw ? JSON.parse(deletedRaw) : []);
+      return Array.from(map.values())
+        .filter(it => !deletedIds.has(it.id))
+        .sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')));
+    }
+
     async function pullFromCloud() {
       const { gistId, token } = getCloudCreds();
       if (!token || !gistId) return;
       try {
-        const res = await fetch(`https://api.github.com/gists/${gistId}?t=${Date.now()}`, {
+        const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+          cache: 'no-store',
           headers: {
             'Authorization': `Bearer ${token}`,
             'Accept': 'application/vnd.github+json'
           }
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          document.getElementById('saveStatus').textContent = '● Guardado local (' + res.status + ')';
+          return;
+        }
         const data = await res.json();
         const file = data.files && data.files['lista_hecho_salva.json'];
         if (file && file.content) {
           const remoteItems = JSON.parse(file.content);
           if (Array.isArray(remoteItems)) {
-            items = remoteItems;
+            const beforeLen = items.length;
+            items = mergeLists(items, remoteItems);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
             render();
             document.getElementById('saveStatus').textContent = '● Sincronizado online ' + getCurrentTimeStr();
+            // If local had items not yet in remote, push merged list back up
+            if (items.length > remoteItems.length) {
+              isReadyForCloudPush = true;
+              await pushToCloud();
+            }
           }
         }
+        isReadyForCloudPush = true;
       } catch (e) {
         console.warn('Pull cloud error:', e);
+        isReadyForCloudPush = true;
       }
     }
 
     async function pushToCloud() {
+      if (!isReadyForCloudPush) return;
       const { gistId, token } = getCloudCreds();
       if (!token || !gistId) return;
       try {
+        document.getElementById('saveStatus').textContent = '● Guardando online...';
         const res = await fetch(`https://api.github.com/gists/${gistId}`, {
           method: 'PATCH',
           headers: {
@@ -1036,6 +1067,8 @@
         });
         if (res.ok) {
           document.getElementById('saveStatus').textContent = '● Guardado online ' + getCurrentTimeStr();
+        } else {
+          document.getElementById('saveStatus').textContent = '● Guardado en dispositivo';
         }
       } catch (e) {
         console.warn('Push cloud error:', e);
@@ -1236,7 +1269,12 @@
           delBtn.title = 'Borrar entrada';
           delBtn.textContent = '✕';
           delBtn.addEventListener('click', () => {
+            const deletedRaw = localStorage.getItem('salva_done_deleted_v1');
+            const deletedArr = deletedRaw ? JSON.parse(deletedRaw) : [];
+            if (!deletedArr.includes(item.id)) deletedArr.push(item.id);
+            localStorage.setItem('salva_done_deleted_v1', JSON.stringify(deletedArr));
             items = items.filter(x => x.id !== item.id);
+            isReadyForCloudPush = true;
             saveState(false);
             triggerToast('Entrada eliminada');
             render();
@@ -1266,6 +1304,7 @@
         time: getCurrentTimeStr()
       };
       lastAddedId = newItem.id;
+      isReadyForCloudPush = true;
       items.unshift(newItem);
       saveState(true);
       render();
