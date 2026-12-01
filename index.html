@@ -541,23 +541,118 @@
     bottom: 24px;
     right: 24px;
     background: var(--bg-card);
-    border: 1px solid var(--gold);
+    border: 1.5px solid var(--gold);
     color: var(--gold-bright);
-    padding: 10px 16px;
+    padding: 12px 20px;
     border-radius: 999px;
-    font-size: 13px;
-    font-weight: 500;
-    box-shadow: var(--shadow);
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 12px 38px rgba(216, 183, 120, 0.28);
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(16px) scale(0.92);
     pointer-events: none;
-    transition: all 0.25s ease;
+    transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     z-index: 100;
   }
 
   .toast.show {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+  }
+
+  /* Full-screen celebration canvas + floating "+1 HECHO" burst */
+  #partyCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .dopamine-burst {
+    position: fixed;
+    left: 50%;
+    top: 36%;
+    transform: translate(-50%, -50%) scale(0.5);
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: 0.08em;
+    color: #fff6dc;
+    text-shadow:
+      0 0 18px rgba(242, 223, 175, 0.9),
+      0 0 42px rgba(216, 183, 120, 0.75),
+      0 6px 20px rgba(0, 0, 0, 0.85);
+    pointer-events: none;
+    z-index: 10000;
+    opacity: 0;
+    white-space: nowrap;
+    animation: burstFloat 1.25s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+  }
+
+  @keyframes burstFloat {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -20%) scale(0.45) rotate(-4deg);
+    }
+    24% {
+      opacity: 1;
+      transform: translate(-50%, -55%) scale(1.14) rotate(2deg);
+    }
+    55% {
+      opacity: 1;
+      transform: translate(-50%, -75%) scale(1.0) rotate(0deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -125%) scale(0.88);
+    }
+  }
+
+  .glass-vessel.celebrate {
+    animation: glassPulse 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes glassPulse {
+    0% {
+      transform: scale(1);
+      box-shadow: 0 0 0 0 rgba(216, 183, 120, 0.75);
+    }
+    35% {
+      transform: scale(1.22) rotate(-4deg);
+      box-shadow: 0 0 32px 8px rgba(216, 183, 120, 0.55);
+    }
+    70% {
+      transform: scale(1.08) rotate(3deg);
+    }
+    100% {
+      transform: scale(1) rotate(0);
+      box-shadow: 0 0 0 0 rgba(216, 183, 120, 0);
+    }
+  }
+
+  .done-item.just-added {
+    animation: newWinnerGlow 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes newWinnerGlow {
+    0% {
+      opacity: 0;
+      transform: translateY(-14px) scale(0.94);
+      border-color: #f5df9e;
+      box-shadow: 0 0 38px rgba(242, 223, 175, 0.65);
+    }
+    45% {
+      opacity: 1;
+      transform: translateY(0) scale(1.02);
+      border-color: #f5df9e;
+      box-shadow: 0 0 28px rgba(107, 196, 143, 0.45);
+    }
+    100% {
+      transform: scale(1);
+      box-shadow: none;
+    }
   }
 
   @media (max-width: 560px) {
@@ -671,6 +766,7 @@
   </div>
 
   <div class="toast" id="toast">✓ Hecho guardado — +1 al vaso</div>
+  <canvas id="partyCanvas"></canvas>
 
   <script>
     const STORAGE_KEY = 'salva_done_list_v1';
@@ -723,6 +819,149 @@
     let items = [];
     let selectedTag = 'Vida';
     let searchQuery = '';
+    let lastAddedId = null;
+
+    // --- DOPAMINE CELEBRATION ENGINE (Confetti + Chime + Banner + Haptics) ---
+    const partyCanvas = document.getElementById('partyCanvas');
+    const ctx = partyCanvas.getContext('2d');
+    let particles = [];
+    let animFrameId = null;
+
+    function resizePartyCanvas() {
+      partyCanvas.width = window.innerWidth * window.devicePixelRatio;
+      partyCanvas.height = window.innerHeight * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resizePartyCanvas);
+    resizePartyCanvas();
+
+    function playVictoryChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const audioCtx = new AudioCtx();
+        // Crisp ascending major 9th chord arpeggio (C5 - E5 - G5 - B5 - D6)
+        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = idx === notes.length - 1 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.055);
+
+          gain.gain.setValueAtTime(0.0001, audioCtx.currentTime + idx * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.11, audioCtx.currentTime + idx * 0.055 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + idx * 0.055 + 0.42);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + idx * 0.055);
+          osc.stop(audioCtx.currentTime + idx * 0.055 + 0.45);
+        });
+      } catch (e) {}
+    }
+
+    function launchPartyCelebration() {
+      // 1. Haptic vibration on mobile
+      if (navigator.vibrate) {
+        try { navigator.vibrate([35, 45, 75]); } catch (e) {}
+      }
+
+      // 2. Pleasant victory chime
+      playVictoryChime();
+
+      // 3. Pulse the glass vessel
+      const vessel = document.querySelector('.glass-vessel');
+      if (vessel) {
+        vessel.classList.remove('celebrate');
+        void vessel.offsetWidth;
+        vessel.classList.add('celebrate');
+      }
+
+      // 4. Floating "+1 ¡HECHO!" dopamine badge
+      const phrases = [
+        '✨ +1 ¡HECHO! ✨',
+        '🔥 ¡AL VASO! +1 🔥',
+        '⚡ ¡ESO ES! +1 HECHO ⚡',
+        '🏆 +1 QUE SÍ CUENTA 🏆',
+        '🎉 ¡VAMOS! +1 AL VASO 🎉'
+      ];
+      const burst = document.createElement('div');
+      burst.className = 'dopamine-burst';
+      burst.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+      document.body.appendChild(burst);
+      setTimeout(() => burst.remove(), 1300);
+
+      // 5. Dual confetti cannons + center gold/emerald/coral firework
+      const colors = ['#f2dfaf', '#d8b778', '#6bc48f', '#ffd166', '#ff7b7b', '#7bdff2', '#c792ea'];
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      const origins = [
+        { x: w * 0.18, y: h * 0.65, vxBase: 6, vyBase: -15 },
+        { x: w * 0.82, y: h * 0.65, vxBase: -6, vyBase: -15 },
+        { x: w * 0.5,  y: h * 0.38, vxBase: 0,  vyBase: -11 }
+      ];
+
+      origins.forEach(origin => {
+        for (let i = 0; i < 48; i++) {
+          const angle = (Math.random() * Math.PI * 2);
+          const speed = 4 + Math.random() * 11;
+          particles.push({
+            x: origin.x,
+            y: origin.y,
+            vx: origin.vxBase + Math.cos(angle) * speed,
+            vy: origin.vyBase + Math.sin(angle) * speed * 0.85,
+            size: 5 + Math.random() * 6.5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 15,
+            shape: Math.random() > 0.32 ? 'rect' : 'circle',
+            alpha: 1,
+            decay: 0.008 + Math.random() * 0.009
+          });
+        }
+      });
+
+      if (!animFrameId) {
+        animateConfetti();
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      particles = particles.filter(p => p.alpha > 0.02 && p.y < window.innerHeight + 60);
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.36; // gravity
+        p.vx *= 0.985; // air drag
+        p.rotation += p.rotSpeed;
+        p.alpha -= p.decay;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+
+        if (p.shape === 'circle') {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+        }
+        ctx.restore();
+      }
+
+      if (particles.length > 0) {
+        animFrameId = requestAnimationFrame(animateConfetti);
+      } else {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        animFrameId = null;
+      }
+    }
 
     // Allow automatic 1-click cloud setup via URL hash (#gist=...&token=...)
     function checkHashCloudSetup() {
@@ -933,7 +1172,7 @@
 
         for (const item of dayItems) {
           const row = document.createElement('div');
-          row.className = 'done-item';
+          row.className = 'done-item' + (item.id === lastAddedId ? ' just-added' : '');
 
           const badge = document.createElement('div');
           badge.className = 'check-badge';
@@ -1026,9 +1265,11 @@
         date: customDate || getTodayISO(),
         time: getCurrentTimeStr()
       };
+      lastAddedId = newItem.id;
       items.unshift(newItem);
       saveState(true);
       render();
+      launchPartyCelebration();
     }
 
     // Event Listeners
